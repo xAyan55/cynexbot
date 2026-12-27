@@ -3,8 +3,8 @@ from discord.ui import LayoutView, Container, TextDisplay, Separator, Section, A
 from discord import MediaGalleryItem, SeparatorSpacing
 from typing import Optional, List
 
-class KINETICHOSTContainerBuilder:
-    """Universal KINETICHOST UI Builder using Components V2 Layouts with auto-splitting."""
+class ASPIRHOSTContainerBuilder:
+    """Universal ASPIRHOST UI Builder using Components V2 Layouts with auto-splitting."""
     def __init__(self, title: str, description: Optional[str] = None, accent_color: Optional[int] = None, thumbnail_url: Optional[str] = None):
         self.layout = LayoutView()
         self.accent_color = None
@@ -100,23 +100,23 @@ class KINETICHOSTContainerBuilder:
         validate_v2_layout(self.layout)
         return self.layout
 
-class KINETICHOSTSuccessContainer(KINETICHOSTContainerBuilder):
+class ASPIRHOSTSuccessContainer(ASPIRHOSTContainerBuilder):
     def __init__(self, title: str, description: Optional[str] = None):
         super().__init__(f"Success: {title}", description, accent_color=None)
 
-class KINETICHOSTErrorContainer(KINETICHOSTContainerBuilder):
+class ASPIRHOSTErrorContainer(ASPIRHOSTContainerBuilder):
     def __init__(self, title: str, description: Optional[str] = None):
         super().__init__(f"Error: {title}", description, accent_color=None)
 
-class KINETICHOSTWarningContainer(KINETICHOSTContainerBuilder):
+class ASPIRHOSTWarningContainer(ASPIRHOSTContainerBuilder):
     def __init__(self, title: str, description: Optional[str] = None):
         super().__init__(f"Warning: {title}", description, accent_color=None)
 
-class KINETICHOSTInfoContainer(KINETICHOSTContainerBuilder):
+class ASPIRHOSTInfoContainer(ASPIRHOSTContainerBuilder):
     def __init__(self, title: str, description: Optional[str] = None):
         super().__init__(f"Info: {title}", description, accent_color=None)
 
-class KINETICHOSTPaginationContainer(LayoutView):
+class ASPIRHOSTPaginationContainer(LayoutView):
     """Component V2 pagination view displaying pages of content dynamically."""
     def __init__(self, title: str, pages: List[dict], user_id: int, accent_color: Optional[int] = None):
         super().__init__(timeout=180)
@@ -139,7 +139,7 @@ class KINETICHOSTPaginationContainer(LayoutView):
                 "sections": [("Page Content", page_data)]
             }
             
-        builder = KINETICHOSTContainerBuilder(
+        builder = ASPIRHOSTContainerBuilder(
             title=page_data.get("title", self.title),
             description=page_data.get("description"),
             accent_color=None
@@ -199,37 +199,37 @@ class KINETICHOSTPaginationContainer(LayoutView):
 # Shared UI Helper Functions
 
 def create_info_card(title: str, description: Optional[str], sections_dict: dict, thumbnail_url: Optional[str] = None, accent_color: Optional[int] = None) -> LayoutView:
-    builder = KINETICHOSTContainerBuilder(title, description, accent_color=None, thumbnail_url=thumbnail_url)
+    builder = ASPIRHOSTContainerBuilder(title, description, accent_color=None, thumbnail_url=thumbnail_url)
     for sec_title, sec_desc in sections_dict.items():
         builder.add_section(sec_title, sec_desc)
     return builder.build()
 
 def create_success_section(title: str, message: str) -> LayoutView:
-    builder = KINETICHOSTSuccessContainer(title)
+    builder = ASPIRHOSTSuccessContainer(title)
     builder.add_section("Information", message)
     return builder.build()
 
 def create_warning_section(title: str, message: str) -> LayoutView:
-    builder = KINETICHOSTWarningContainer(title)
+    builder = ASPIRHOSTWarningContainer(title)
     builder.add_section("Warning Detail", message)
     return builder.build()
 
 def create_error_section(title: str, message: str) -> LayoutView:
-    builder = KINETICHOSTErrorContainer(title)
+    builder = ASPIRHOSTErrorContainer(title)
     builder.add_section("Error Detail", message)
     return builder.build()
 
 def create_user_card(member: discord.Member, sections_dict: dict) -> LayoutView:
-    builder = KINETICHOSTContainerBuilder(f"👤 User Profile", f"Details for {member.mention}", accent_color=None, thumbnail_url=member.display_avatar.url if member.display_avatar else None)
+    builder = ASPIRHOSTContainerBuilder(f"👤 User Profile", f"Details for {member.mention}", accent_color=None, thumbnail_url=member.display_avatar.url if member.display_avatar else None)
     for sec_title, sec_desc in sections_dict.items():
         builder.add_section(sec_title, sec_desc)
     return builder.build()
 
 def create_server_card(guild: discord.Guild, sections_dict: dict) -> LayoutView:
-    builder = KINETICHOSTContainerBuilder(f"🏠 Server Information", f"Detailed breakdown of **{guild.name}**", accent_color=None, thumbnail_url=guild.icon.url if guild.icon else None)
+    builder = ASPIRHOSTContainerBuilder(f"🏠 Server Information", f"Detailed breakdown of **{guild.name}**", accent_color=None, thumbnail_url=guild.icon.url if guild.icon else None)
     for sec_title, sec_desc in sections_dict.items():
         builder.add_section(sec_title, sec_desc)
     return builder.build()
 
 def create_pagination_menu(title: str, pages_data: List[dict], user_id: int, accent_color: Optional[int] = None) -> LayoutView:
-    return KINETICHOSTPaginationContainer(title, pages_data, user_id, accent_color=None)
+    return ASPIRHOSTPaginationContainer(title, pages_data, user_id, accent_color=None)
