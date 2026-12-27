@@ -69,17 +69,17 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
         defaults = [
             (
                 str(guild_id), "minecraft", "Minecraft",
-                "Starting from only **₹80/m**\\nHigh performance, uptime etc.\\n\\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
+                "Starting from only **₹80/m**\nHigh performance, uptime etc.\n\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
                 "https://i.imgur.com/8N48x3W.png", "MC-Plans", "https://ASPIRHOST.dev/minecraft"
             ),
             (
                 str(guild_id), "vps", "VPS",
-                "Starting from only **₹120/m**\\nHigh performance, uptime etc.\\n\\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
+                "Starting from only **₹120/m**\nHigh performance, uptime etc.\n\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
                 "https://i.imgur.com/kP859e8.png", "VPS Plans", "https://ASPIRHOST.dev/vps"
             ),
             (
                 str(guild_id), "bot", "Bot",
-                "Starting from only **₹20/m**\\nHigh performance, uptime etc.\\n\\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
+                "Starting from only **₹20/m**\nHigh performance, uptime etc.\n\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
                 "https://i.imgur.com/7b58w3H.png", "Bot Plans", "https://ASPIRHOST.dev/bot"
             )
         ]
@@ -296,6 +296,12 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
             values.append(button_url)
         elif clear_button:
             updates.extend(["button_label = NULL", "button_url = NULL"])
+        if not updates:
+            await interaction.response.send_message(
+                "Provide at least one field to change, or use clear_image / clear_button.",
+                ephemeral=True
+            )
+            return
         updates.append("updated_at = CURRENT_TIMESTAMP")
 
         async with aiosqlite.connect(DB_PATH) as db:
