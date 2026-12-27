@@ -14,6 +14,13 @@ DB_PATH = "kinetichost.db"
 ALIAS_PATTERN = re.compile(r"^[a-z0-9_-]{1,32}$")
 
 
+async def send_error(interaction: discord.Interaction, title: str, description: str):
+    await interaction.response.send_message(
+        view=ASPIRHOSTErrorContainer(title, description).build(),
+        ephemeral=True
+    )
+
+
 class CommandAliases(commands.GroupCog, group_name="allias", group_description="Create and manage server-specific slash command aliases"):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
@@ -91,16 +98,13 @@ class CommandAliases(commands.GroupCog, group_name="allias", group_description="
     )
     async def create(self, interaction: discord.Interaction, name: str, command: str):
         if interaction.guild_id is None:
-            await interaction.response.send_message("Aliases can only be created inside a server.", ephemeral=True)
+            await send_error(interaction, "Server Only", "Aliases can only be created inside a server.")
             return
 
         alias = name.strip().lower()
         target_path = command.strip().lstrip("/")
         if not ALIAS_PATTERN.fullmatch(alias):
-            await interaction.response.send_message(
-                "Alias names must be 1–32 characters using lowercase letters, numbers, underscores, or hyphens.",
-                ephemeral=True
-            )
+            await send_error(interaction, "Invalid Alias Name", "Alias names must be 1–32 characters using lowercase letters, numbers, underscores, or hyphens.")
             return
         if self._resolve_target(target_path) is None:
             await interaction.response.send_message(
@@ -114,10 +118,7 @@ class CommandAliases(commands.GroupCog, group_name="allias", group_description="
 
         guild = discord.Object(id=interaction.guild_id)
         if self.bot.tree.get_command(alias) is not None or self.bot.tree.get_command(alias, guild=guild) is not None:
-            await interaction.response.send_message(
-                "That name is already used by a command or alias.",
-                ephemeral=True
-            )
+            await send_error(interaction, "Name Already Used", "That name is already used by a command or alias.")
             return
 
         alias_command = self._build_alias(alias, target_path)
@@ -132,7 +133,7 @@ class CommandAliases(commands.GroupCog, group_name="allias", group_description="
             await self.bot.tree.sync(guild=guild)
         except aiosqlite.IntegrityError:
             self.bot.tree.remove_command(alias, guild=guild)
-            await interaction.response.send_message("That alias already exists in this server.", ephemeral=True)
+            await send_error(interaction, "Alias Already Exists", "That alias already exists in this server.")
             return
         except Exception:
             self.bot.tree.remove_command(alias, guild=guild)
@@ -164,7 +165,7 @@ class CommandAliases(commands.GroupCog, group_name="allias", group_description="
     @app_commands.checks.has_permissions(manage_guild=True)
     async def delete(self, interaction: discord.Interaction, name: str):
         if interaction.guild_id is None:
-            await interaction.response.send_message("Aliases can only be deleted inside a server.", ephemeral=True)
+            await send_error(interaction, "Server Only", "Aliases can only be deleted inside a server.")
             return
         alias = name.strip().lower()
         guild = discord.Object(id=interaction.guild_id)
@@ -192,7 +193,7 @@ class CommandAliases(commands.GroupCog, group_name="allias", group_description="
     @app_commands.command(name="list", description="List all slash aliases configured for this server")
     async def list_aliases(self, interaction: discord.Interaction):
         if interaction.guild_id is None:
-            await interaction.response.send_message("This command can only be used inside a server.", ephemeral=True)
+            await send_error(interaction, "Server Only", "This command can only be used inside a server.")
             return
         async with aiosqlite.connect(DB_PATH) as db:
             async with db.execute(
