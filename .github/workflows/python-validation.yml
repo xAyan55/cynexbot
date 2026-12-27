@@ -24,3 +24,5 @@ jobs:
         run: python -m compileall -q .
       - name: Import bot and changed cogs
         run: python -c "import bot, utilities, plans, aliases"
+      - name: Run feature smoke tests
+        run: python -m unittest discover -s tests -v
