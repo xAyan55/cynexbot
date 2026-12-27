@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import aiosqlite
 import discord
 from discord import app_commands
+from discord.ext import commands
 
 import aliases
 import plans
@@ -65,7 +66,7 @@ class PlanFeatureTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(len(view.children), 0)
 
     def test_slash_alias_clones_nested_command(self):
-        client = discord.Client(intents=discord.Intents.none())
+        client = commands.Bot(command_prefix="-", intents=discord.Intents.none())
         group = app_commands.Group(name="invites", description="Invite commands")
 
         async def invites_me(interaction: discord.Interaction):
