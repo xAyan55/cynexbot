@@ -6,7 +6,7 @@ import aiosqlite
 import discord
 from discord import app_commands
 from discord.ext import commands
-from discord.ui import Button, Thumbnail
+from discord.ui import Button, LayoutView, Thumbnail
 
 from ui import ASPIRHOSTContainerBuilder, ASPIRHOSTErrorContainer, ASPIRHOSTSuccessContainer
 
@@ -26,6 +26,79 @@ def valid_url(value: Optional[str], image: bool = False) -> bool:
 
 def plan_key(value: str) -> str:
     return value.strip().casefold()
+
+
+class PlansPaginationView(LayoutView):
+    def __init__(self, rows, owner_id: int):
+        super().__init__(timeout=180)
+        self.rows = rows
+        self.owner_id = owner_id
+        self.page = 0
+        self.render_page()
+
+    def render_page(self):
+        self.clear_items()
+        page_size = 3
+        page_count = (len(self.rows) + page_size - 1) // page_size
+        page_rows = self.rows[self.page * page_size:(self.page + 1) * page_size]
+        builder = ASPIRHOSTContainerBuilder(
+            "Hosting Plans",
+            f"Page {self.page + 1} of {page_count}"
+        )
+        for plan_name, description, image_url, button_label, button_url in page_rows:
+            accessory = Thumbnail(image_url) if image_url else None
+            builder.add_section(plan_name, description, accessory=accessory)
+            if button_url:
+                builder.add_buttons(Button(
+                    label=(button_label or "View Plan")[:80],
+                    style=discord.ButtonStyle.link,
+                    url=button_url
+                ))
+
+        previous = Button(
+            label="Previous",
+            style=discord.ButtonStyle.secondary,
+            custom_id="ASPIRHOST:plans:previous",
+            disabled=self.page == 0
+        )
+        following = Button(
+            label="Next",
+            style=discord.ButtonStyle.secondary,
+            custom_id="ASPIRHOST:plans:next",
+            disabled=self.page >= page_count - 1
+        )
+
+        async def previous_page(interaction: discord.Interaction):
+            if interaction.user.id != self.owner_id:
+                await interaction.response.send_message(
+                    view=ASPIRHOSTErrorContainer("Not Your Menu", "Only the member who opened this plan list can change pages.").build(),
+                    ephemeral=True
+                )
+                return
+            self.page = max(0, self.page - 1)
+            self.render_page()
+            await interaction.response.edit_message(view=self)
+
+        async def next_page(interaction: discord.Interaction):
+            if interaction.user.id != self.owner_id:
+                await interaction.response.send_message(
+                    view=ASPIRHOSTErrorContainer("Not Your Menu", "Only the member who opened this plan list can change pages.").build(),
+                    ephemeral=True
+                )
+                return
+            self.page = min(page_count - 1, self.page + 1)
+            self.render_page()
+            await interaction.response.edit_message(view=self)
+
+        previous.callback = previous_page
+        following.callback = next_page
+        builder.add_buttons(previous, following)
+
+        built = builder.build()
+        for child in built.children:
+            self.add_item(child)
+        from tickets import validate_v2_layout
+        validate_v2_layout(self)
 
 
 class Plans(commands.GroupCog, group_name="plans", group_description="View and manage hosting plans"):
@@ -148,6 +221,11 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
             )
             return
 
+        if len(rows) > 3:
+            view = PlansPaginationView(rows, interaction.user.id)
+            await interaction.response.send_message(view=view, ephemeral=True)
+            return
+
         builder = ASPIRHOSTContainerBuilder("Hosting Plans")
         for plan_name, description, image_url, button_label, button_url in rows:
             accessory = Thumbnail(image_url) if image_url else None
@@ -158,7 +236,6 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
                     style=discord.ButtonStyle.link,
                     url=button_url
                 ))
-            builder.add_separator()
 
         await interaction.response.send_message(view=builder.build(), ephemeral=True)
 
@@ -206,6 +283,12 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
         if button_label is not None and (not button_label.strip() or len(button_label) > 80):
             await interaction.response.send_message(
                 view=ASPIRHOSTErrorContainer("Invalid Button Label", "Button labels must be 1–80 characters.").build(),
+                ephemeral=True
+            )
+            return
+        if button_label is not None and button_url is None:
+            await interaction.response.send_message(
+                "A button label requires a button URL.",
                 ephemeral=True
             )
             return
