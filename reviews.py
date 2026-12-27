@@ -20,15 +20,15 @@ from discord.ui import (
 
 import ui
 from ui import (
-    KINETICHOSTSuccessContainer,
-    KINETICHOSTErrorContainer,
-    KINETICHOSTWarningContainer,
-    KINETICHOSTInfoContainer,
-    KINETICHOSTPaginationContainer,
-    KINETICHOSTContainerBuilder
+    ASPIRHOSTSuccessContainer,
+    ASPIRHOSTErrorContainer,
+    ASPIRHOSTWarningContainer,
+    ASPIRHOSTInfoContainer,
+    ASPIRHOSTPaginationContainer,
+    ASPIRHOSTContainerBuilder
 )
 
-logger = logging.getLogger("KINETICHOST.Reviews")
+logger = logging.getLogger("ASPIRHOST.Reviews")
 DB_PATH = "kinetichost.db"
 
 # ══════════════════════════════════════════════════════════════════════
@@ -76,13 +76,13 @@ class ReviewSubmitModal(discord.ui.Modal, title="Submit a Service Review"):
             if val < 1 or val > 5:
                 raise ValueError()
         except ValueError:
-            err = KINETICHOSTErrorContainer("Invalid Rating", "Please enter an integer between 1 and 5 for your rating.")
+            err = ASPIRHOSTErrorContainer("Invalid Rating", "Please enter an integer between 1 and 5 for your rating.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
         screenshot_url = self.screenshot.value.strip()
         if screenshot_url and not (screenshot_url.startswith("http://") or screenshot_url.startswith("https://")):
-            err = KINETICHOSTErrorContainer("Invalid Screenshot URL", "Please enter a valid HTTP/HTTPS image URL.")
+            err = ASPIRHOSTErrorContainer("Invalid Screenshot URL", "Please enter a valid HTTP/HTTPS image URL.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
@@ -123,7 +123,7 @@ class ReviewSubmitModal(discord.ui.Modal, title="Submit a Service Review"):
 
         if pub_channel:
             try:
-                pub_layout = KINETICHOSTContainerBuilder(f"Review: {service_text}", accent_color=None)
+                pub_layout = ASPIRHOSTContainerBuilder(f"Review: {service_text}", accent_color=None)
                 meta_content = f"**Rating:** {'⭐' * val}\n**Submitted By:** {interaction.user.mention}"
                 if screenshot_url:
                     meta_content += f"\n**Screenshot Reference:** {screenshot_url}"
@@ -140,7 +140,7 @@ class ReviewSubmitModal(discord.ui.Modal, title="Submit a Service Review"):
             except Exception as pub_err:
                 logger.warning(f"Failed to publish review message: {pub_err}")
 
-        success = KINETICHOSTSuccessContainer("Review Submitted", f"Thank you! Your review `{review_id}` has been published to {pub_channel.mention if pub_channel else 'the reviews channel'}.")
+        success = ASPIRHOSTSuccessContainer("Review Submitted", f"Thank you! Your review `{review_id}` has been published to {pub_channel.mention if pub_channel else 'the reviews channel'}.")
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
 class ReviewDenyModal(discord.ui.Modal, title="Deny Review Confirmation"):
@@ -170,14 +170,14 @@ class ReviewDenyModal(discord.ui.Modal, title="Deny Review Confirmation"):
 
         # Update mod channel message
         try:
-            denied_layout = KINETICHOSTErrorContainer("Review Denied", f"Review `{self.review_id}` has been denied.")
+            denied_layout = ASPIRHOSTErrorContainer("Review Denied", f"Review `{self.review_id}` has been denied.")
             denied_layout.add_section("Moderator", interaction.user.mention)
             denied_layout.add_section("Reason", reason_text)
             await self.message.edit(view=denied_layout.build())
         except Exception:
             pass
 
-        success = KINETICHOSTSuccessContainer("Review Denied Successfully", f"Review `{self.review_id}` status has been set to denied.")
+        success = ASPIRHOSTSuccessContainer("Review Denied Successfully", f"Review `{self.review_id}` status has been set to denied.")
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
 # ══════════════════════════════════════════════════════════════════════
@@ -244,7 +244,7 @@ class Reviews(commands.Cog):
     @commands.Cog.listener()
     async def on_interaction(self, interaction: discord.Interaction):
         custom_id = interaction.data.get("custom_id") if interaction.data else None
-        if not custom_id or not custom_id.startswith("KINETICHOST:review:"):
+        if not custom_id or not custom_id.startswith("ASPIRHOST:review:"):
             return
 
         parts = custom_id.split(":")
@@ -263,7 +263,7 @@ class Reviews(commands.Cog):
                     review = await cursor.fetchone()
             
             if not review:
-                err = KINETICHOSTErrorContainer("Review Not Found", f"Metadata for `{review_id}` is missing.")
+                err = ASPIRHOSTErrorContainer("Review Not Found", f"Metadata for `{review_id}` is missing.")
                 await interaction.followup.send(view=err.build(), ephemeral=True)
                 return
 
@@ -271,7 +271,7 @@ class Reviews(commands.Cog):
             
             # Edit Mod Message
             try:
-                mod_ok = KINETICHOSTSuccessContainer("Review Approved", f"Review `{review_id}` has been approved.")
+                mod_ok = ASPIRHOSTSuccessContainer("Review Approved", f"Review `{review_id}` has been approved.")
                 mod_ok.add_section("Moderator", interaction.user.mention)
                 await interaction.message.edit(view=mod_ok.build())
             except Exception:
@@ -283,7 +283,7 @@ class Reviews(commands.Cog):
                 pub_channel = interaction.guild.get_channel(int(settings["review_channel_id"]))
                 if pub_channel:
                     try:
-                        pub_layout = KINETICHOSTContainerBuilder(f"Review: {service}", accent_color=None)
+                        pub_layout = ASPIRHOSTContainerBuilder(f"Review: {service}", accent_color=None)
                         pub_layout.add_section("Rating", "⭐" * rating)
                         pub_layout.add_section("Customer Review", msg_content)
                         pub_layout.add_section("Submitted By", f"<@{author_id}>")
@@ -299,7 +299,7 @@ class Reviews(commands.Cog):
                     except Exception as pub_err:
                         logger.warning(f"Failed to publish review message: {pub_err}")
 
-            success = KINETICHOSTSuccessContainer("Review Approved Successfully", f"Review `{review_id}` is published.")
+            success = ASPIRHOSTSuccessContainer("Review Approved Successfully", f"Review `{review_id}` is published.")
             await interaction.followup.send(view=success.build(), ephemeral=True)
 
         # Deny flow
@@ -373,7 +373,7 @@ class Reviews(commands.Cog):
                             
                     if rev_row:
                         author_id, rating, service, msg_content, screenshot_url = rev_row
-                        pub_layout = KINETICHOSTContainerBuilder(f"Review: {service}", accent_color=None)
+                        pub_layout = ASPIRHOSTContainerBuilder(f"Review: {service}", accent_color=None)
                         meta_content = f"**Rating:** {'⭐' * rating}\n**Submitted By:** <@{author_id}>"
                         if screenshot_url:
                             meta_content += f"\n**Screenshot Reference:** {screenshot_url}"
@@ -390,7 +390,7 @@ class Reviews(commands.Cog):
             except Exception as edit_err:
                 logger.warning(f"Failed to edit public review votes button: {edit_err}")
 
-            success = KINETICHOSTSuccessContainer("Vote Logged", f"Your helpfulness vote has been successfully {msg_action}.")
+            success = ASPIRHOSTSuccessContainer("Vote Logged", f"Your helpfulness vote has been successfully {msg_action}.")
             await interaction.followup.send(view=success.build(), ephemeral=True)
 
         # Report flow
@@ -403,7 +403,7 @@ class Reviews(commands.Cog):
                 mod_channel = interaction.guild.get_channel(int(settings["mod_channel_id"]))
                 if mod_channel:
                     try:
-                        rep_card = KINETICHOSTWarningContainer("Review Reported Alert", f"Review `{review_id}` was reported by a customer.")
+                        rep_card = ASPIRHOSTWarningContainer("Review Reported Alert", f"Review `{review_id}` was reported by a customer.")
                         rep_card.add_section("Reporter", interaction.user.mention)
                         rep_card.add_section("Review Link/Message", f"[Jump to original Review]({interaction.message.jump_url})")
                         
@@ -414,7 +414,7 @@ class Reviews(commands.Cog):
                     except Exception:
                         pass
             
-            success = KINETICHOSTSuccessContainer("Report Submitted", "Thank you for reporting. This review has been submitted to staff for inspection.")
+            success = ASPIRHOSTSuccessContainer("Report Submitted", "Thank you for reporting. This review has been submitted to staff for inspection.")
             await interaction.followup.send(view=success.build(), ephemeral=True)
 
         # Force delete review (moderator action)
@@ -424,7 +424,7 @@ class Reviews(commands.Cog):
             
             is_admin = interaction.user.guild_permissions.administrator
             if not is_admin:
-                err = KINETICHOSTErrorContainer("Permission Denied", "Only administrators can force-delete reviews.")
+                err = ASPIRHOSTErrorContainer("Permission Denied", "Only administrators can force-delete reviews.")
                 await interaction.followup.send(view=err.build(), ephemeral=True)
                 return
                 
@@ -435,19 +435,19 @@ class Reviews(commands.Cog):
                 
             # Update mod report card
             try:
-                done = KINETICHOSTSuccessContainer("Review Force Deleted", f"Review `{review_id}` has been deleted from database by {interaction.user.mention}.")
+                done = ASPIRHOSTSuccessContainer("Review Force Deleted", f"Review `{review_id}` has been deleted from database by {interaction.user.mention}.")
                 await interaction.message.edit(view=done.build())
             except Exception:
                 pass
                 
-            success = KINETICHOSTSuccessContainer("Review Deleted", f"Review `{review_id}` deleted successfully.")
+            success = ASPIRHOSTSuccessContainer("Review Deleted", f"Review `{review_id}` deleted successfully.")
             await interaction.followup.send(view=success.build(), ephemeral=True)
 
     # ══════════════════════════════════════════════════════════════════════
     # REVIEWS SLASH COMMAND TREE (/review)
     # ══════════════════════════════════════════════════════════════════════
 
-    review_group = app_commands.Group(name="review", description="KINETICHOST reviews management system")
+    review_group = app_commands.Group(name="review", description="ASPIRHOST reviews management system")
 
     @review_group.command(name="setup", description="Configure reviews channels")
     @app_commands.describe(review_channel="Channel for approved public reviews", mod_channel="Moderation review queue channel")
@@ -463,7 +463,7 @@ class Reviews(commands.Cog):
             )
             await db.commit()
 
-        success = KINETICHOSTSuccessContainer(
+        success = ASPIRHOSTSuccessContainer(
             "Reviews Setup Completed",
             f"• Public Review Channel: {review_channel.mention}\n• Review Mod Channel: {mod_channel.mention}"
         )
@@ -474,7 +474,7 @@ class Reviews(commands.Cog):
         guild_id = str(interaction.guild.id)
         settings = await self.get_settings(guild_id)
         if not settings:
-            err = KINETICHOSTErrorContainer("Configuration Error", "Reviews system is not set up on this server. Ask an administrator to run `/review setup`.")
+            err = ASPIRHOSTErrorContainer("Configuration Error", "Reviews system is not set up on this server. Ask an administrator to run `/review setup`.")
             await interaction.response.send_message(view=err.build(), ephemeral=True)
             return
 
@@ -492,13 +492,13 @@ class Reviews(commands.Cog):
                 row = await cursor.fetchone()
                 
         if not row:
-            err = KINETICHOSTErrorContainer("Review Not Found", f"Review `{review_id}` does not exist.")
+            err = ASPIRHOSTErrorContainer("Review Not Found", f"Review `{review_id}` does not exist.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
             
         status, author_id, rating, service, msg_content, screenshot_url = row
         if status != "pending":
-            warn = KINETICHOSTWarningContainer("Already Moderated", f"Review `{review_id}` is already `{status}`.")
+            warn = ASPIRHOSTWarningContainer("Already Moderated", f"Review `{review_id}` is already `{status}`.")
             await interaction.followup.send(view=warn.build(), ephemeral=True)
             return
 
@@ -520,7 +520,7 @@ class Reviews(commands.Cog):
             
             if pub_channel:
                 try:
-                    pub_layout = KINETICHOSTContainerBuilder(f"Review: {service}", accent_color=None)
+                    pub_layout = ASPIRHOSTContainerBuilder(f"Review: {service}", accent_color=None)
                     meta_content = f"**Rating:** {'⭐' * rating}\n**Submitted By:** <@{author_id}>"
                     if screenshot_url:
                         meta_content += f"\n**Screenshot Reference:** {screenshot_url}"
@@ -537,7 +537,7 @@ class Reviews(commands.Cog):
                 except Exception as pub_err:
                     logger.warning(f"Failed to publish review message: {pub_err}")
 
-        success = KINETICHOSTSuccessContainer("Review Approved", f"Review `{review_id}` approved and posted.")
+        success = ASPIRHOSTSuccessContainer("Review Approved", f"Review `{review_id}` approved and posted.")
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
     @review_group.command(name="deny", description="Deny a pending review")
@@ -551,13 +551,13 @@ class Reviews(commands.Cog):
                 row = await cursor.fetchone()
                 
         if not row:
-            err = KINETICHOSTErrorContainer("Review Not Found", f"Review `{review_id}` does not exist.")
+            err = ASPIRHOSTErrorContainer("Review Not Found", f"Review `{review_id}` does not exist.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
             
         status = row[0]
         if status != "pending":
-            warn = KINETICHOSTWarningContainer("Already Moderated", f"Review `{review_id}` is already `{status}`.")
+            warn = ASPIRHOSTWarningContainer("Already Moderated", f"Review `{review_id}` is already `{status}`.")
             await interaction.followup.send(view=warn.build(), ephemeral=True)
             return
 
@@ -565,7 +565,7 @@ class Reviews(commands.Cog):
             await db.execute("UPDATE reviews SET status = 'denied' WHERE review_id = ?", (review_id,))
             await db.commit()
 
-        success = KINETICHOSTSuccessContainer("Review Denied", f"Review `{review_id}` has been denied. Reason: **{reason}**")
+        success = ASPIRHOSTSuccessContainer("Review Denied", f"Review `{review_id}` has been denied. Reason: **{reason}**")
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
     @review_group.command(name="delete", description="Delete an existing review")
@@ -579,7 +579,7 @@ class Reviews(commands.Cog):
                 row = await cursor.fetchone()
                 
         if not row:
-            err = KINETICHOSTErrorContainer("Review Not Found", f"Review `{review_id}` does not exist.")
+            err = ASPIRHOSTErrorContainer("Review Not Found", f"Review `{review_id}` does not exist.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
@@ -588,7 +588,7 @@ class Reviews(commands.Cog):
             await db.execute("DELETE FROM review_votes WHERE review_id = ?", (review_id,))
             await db.commit()
 
-        success = KINETICHOSTSuccessContainer("Review Deleted", f"Review `{review_id}` has been deleted from the database.")
+        success = ASPIRHOSTSuccessContainer("Review Deleted", f"Review `{review_id}` has been deleted from the database.")
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
     @review_group.command(name="list", description="List approved reviews")
@@ -604,7 +604,7 @@ class Reviews(commands.Cog):
                 rows = await cursor.fetchall()
 
         if not rows:
-            info = KINETICHOSTInfoContainer("No Reviews", "There are no approved reviews on this server yet.")
+            info = ASPIRHOSTInfoContainer("No Reviews", "There are no approved reviews on this server yet.")
             await interaction.followup.send(view=info.build(), ephemeral=True)
             return
 
@@ -624,7 +624,7 @@ class Reviews(commands.Cog):
                 "sections": page_sections
             })
 
-        paginator = KINETICHOSTPaginationContainer("Server Reviews List", pages, interaction.user.id, accent_color=None)
+        paginator = ASPIRHOSTPaginationContainer("Server Reviews List", pages, interaction.user.id, accent_color=None)
         await interaction.followup.send(view=paginator, ephemeral=True)
 
     @review_group.command(name="stats", description="Show reviews statistics and analytics")
@@ -645,7 +645,7 @@ class Reviews(commands.Cog):
             ) as cursor:
                 leaderboard = await cursor.fetchall()
 
-        stats_card = KINETICHOSTInfoContainer("Reviews Analytics", f"**Server:** {interaction.guild.name}")
+        stats_card = ASPIRHOSTInfoContainer("Reviews Analytics", f"**Server:** {interaction.guild.name}")
         stats_card.add_section("Total Reviews", f"`{total}` approved reviews")
         stats_card.add_section("Average Rating", f"`{avg:.2f}` / 5.0 {'⭐' * int(round(avg))}")
         
