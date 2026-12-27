@@ -19,7 +19,8 @@ from discord.ui import (
     Separator,
     Section,
     ActionRow,
-    Button
+    Button,
+    Thumbnail
 )
 from discord.ui import MediaGallery
 from discord import MediaGalleryItem
@@ -1288,49 +1289,6 @@ class Utilities(commands.Cog):
         }
         card = create_info_card("ASPIRHOST Directory Links", "Useful official references.", sections)
         await interaction.followup.send(view=card, ephemeral=True)
-
-    @app_commands.command(name="plans", description="Show official ASPIRHOSTBytes hosting and pricing plans")
-    async def plans(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True)
-        await log_command_usage("plans", interaction)
-        
-        # Build the premium single container layout as in the second screenshot
-        builder = ASPIRHOSTContainerBuilder(
-            title="ASPIRHOSTBytes - Paid Hosting Plans",
-            accent_color=None
-        )
-        
-        # Minecraft Section
-        mc_desc = (
-            "Starting from only **₹80/m**\n"
-            "High performance, uptime etc.\n\n"
-            "**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)"
-        )
-        builder.add_section("Minecraft Plans", mc_desc, accessory=Thumbnail("https://i.imgur.com/8N48x3W.png"))
-        
-        # VPS Section
-        vps_desc = (
-            "Starting from only **₹120/m**\n"
-            "High performance, uptime etc.\n\n"
-            "**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)"
-        )
-        builder.add_section("VPS Plans", vps_desc, accessory=Thumbnail("https://i.imgur.com/kP859e8.png"))
-        
-        # Bot Section
-        bot_desc = (
-            "Starting from only **₹20/m**\n"
-            "High performance, uptime etc.\n\n"
-            "**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)"
-        )
-        builder.add_section("Bot Plans", bot_desc, accessory=Thumbnail("https://i.imgur.com/7b58w3H.png"))
-        
-        # Action Row Buttons
-        btn_mc = Button(label="MC-Plans", style=discord.ButtonStyle.link, url="https://ASPIRHOST.dev/minecraft")
-        btn_vps = Button(label="VPS Plans", style=discord.ButtonStyle.link, url="https://ASPIRHOST.dev/vps")
-        btn_bot = Button(label="Bot Plans", style=discord.ButtonStyle.link, url="https://ASPIRHOST.dev/bot")
-        builder.add_buttons(btn_mc, btn_vps, btn_bot)
-        
-        await interaction.followup.send(view=builder.build(), ephemeral=True)
 
     @app_commands.command(name="report", description="Submit an issue report to server moderators")
     @app_commands.describe(issue="Description of the bug/incident to report")
