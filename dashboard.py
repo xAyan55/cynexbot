@@ -10,20 +10,20 @@ from discord.ui import Button
 
 import ui
 from ui import (
-    KINETICHOSTSuccessContainer,
-    KINETICHOSTErrorContainer,
-    KINETICHOSTWarningContainer,
-    KINETICHOSTInfoContainer
+    ASPIRHOSTSuccessContainer,
+    ASPIRHOSTErrorContainer,
+    ASPIRHOSTWarningContainer,
+    ASPIRHOSTInfoContainer
 )
 
-logger = logging.getLogger("KINETICHOST.Dashboard")
+logger = logging.getLogger("ASPIRHOST.Dashboard")
 DB_PATH = "kinetichost.db"
 
 class Dashboard(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    @app_commands.command(name="dashboard", description="Open the KINETICHOST Server Control Panel Dashboard")
+    @app_commands.command(name="dashboard", description="Open the ASPIRHOST Server Control Panel Dashboard")
     @app_commands.checks.has_permissions(administrator=True)
     async def open_dashboard(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
@@ -67,8 +67,8 @@ class Dashboard(commands.Cog):
         sug_rate = (suggestions_approved / suggestions_count * 100) if suggestions_count > 0 else 0.0
 
         # 2. Build Dashboard Layout
-        dash = KINETICHOSTInfoContainer(
-            "KINETICHOST Management Dashboard",
+        dash = ASPIRHOSTInfoContainer(
+            "ASPIRHOST Management Dashboard",
             f"💻 **Administrative control panel for server {guild.name}**"
         )
         
@@ -135,7 +135,7 @@ class Dashboard(commands.Cog):
             else:
                 msg = "No help details found."
                 
-            info = KINETICHOSTInfoContainer(f"{module.title()} Setup Help", msg)
+            info = ASPIRHOSTInfoContainer(f"{module.title()} Setup Help", msg)
             await help_interaction.followup.send(view=info.build(), ephemeral=True)
             
         btn_rev.callback = help_callback

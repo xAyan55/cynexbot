@@ -23,9 +23,9 @@ from discord.ui import (
     Button
 )
 from discord import MediaGalleryItem, SeparatorSpacing
-from ui import KINETICHOSTInfoContainer, create_info_card, create_success_section, create_error_section, create_warning_section, KINETICHOSTContainerBuilder
+from ui import ASPIRHOSTInfoContainer, create_info_card, create_success_section, create_error_section, create_warning_section, ASPIRHOSTContainerBuilder
 
-logger = logging.getLogger("KINETICHOST.Tickets")
+logger = logging.getLogger("ASPIRHOST.Tickets")
 DB_PATH = "kinetichost.db"
 
 # ══════════════════════════════════════════════════════════════════════
@@ -670,10 +670,10 @@ class OpenTicketModal(discord.ui.Modal):
             # Save Ticket Metadata
             await save_ticket(ticket_num, guild_id, str(channel.id), user_id, self.category, self.subject.value)
             
-            # Render V2 greeting welcome components using KINETICHOSTContainerBuilder
+            # Render V2 greeting welcome components using ASPIRHOSTContainerBuilder
             accent_color_int = parse_color(self.panel_data.get('accent_color', '')) or 3447003 # Blurple
             
-            builder = KINETICHOSTContainerBuilder(
+            builder = ASPIRHOSTContainerBuilder(
                 title=f"Ticket {ticket_num}",
                 description=f"Hello {user.mention}, thank you for opening a support ticket!",
                 accent_color=None,
@@ -1061,7 +1061,7 @@ class TicketPanelBuilderView(discord.ui.LayoutView):
         self.user_id = user_id
         self.guild_id = guild_id
         self.config = {
-            "title": "KINETICHOST Support System",
+            "title": "ASPIRHOST Support System",
             "description": "Click the button below to get help from our support team.",
             "accent_color": "#206694",
             "categories": [],
@@ -1079,7 +1079,7 @@ class TicketPanelBuilderView(discord.ui.LayoutView):
             self.clear_items()
             
             accent_int = parse_color(self.config['accent_color']) or 5763719
-            builder = KINETICHOSTContainerBuilder("🎫 KINETICHOST Ticket Panel Builder 🎫", "Design your Components V2 support ticket panels visually.", accent_color=None)
+            builder = ASPIRHOSTContainerBuilder("🎫 ASPIRHOST Ticket Panel Builder 🎫", "Design your Components V2 support ticket panels visually.", accent_color=None)
             
             cats_raw = ", ".join([c['name'] for c in self.config['categories']]) or "None"
             desc_val = self.config['description']
@@ -1352,7 +1352,7 @@ class PublishPanelButton(discord.ui.Button):
 
 class TicketGroup(app_commands.Group, name="ticket"):
     def __init__(self, bot: commands.Bot):
-        super().__init__(description="KINETICHOST Support Ticket commands")
+        super().__init__(description="ASPIRHOST Support Ticket commands")
         self.bot = bot
         
     @app_commands.command(name="setup", description="Configure server support ticket settings")
@@ -1752,7 +1752,7 @@ class TicketGroup(app_commands.Group, name="ticket"):
                 await interaction.response.send_message("📂 No open tickets in this guild.", ephemeral=True)
                 return
                 
-            card = KINETICHOSTInfoContainer("Open Support Tickets", "List of all active support tickets.")
+            card = ASPIRHOSTInfoContainer("Open Support Tickets", "List of all active support tickets.")
             desc = ""
             for idx, t in enumerate(tickets_list, 1):
                 creator = guild.get_member(int(t['user_id']))
@@ -1794,7 +1794,7 @@ class TicketGroup(app_commands.Group, name="ticket"):
                 async with conn.execute("SELECT COUNT(*) FROM tickets WHERE guild_id = ? AND claimed_by IS NOT NULL", (guild_id,)) as cursor:
                     claimed = (await cursor.fetchone())[0]
                     
-            card = KINETICHOSTInfoContainer("Support Ticket Statistics", "Historical metrics for support tickets in this server.")
+            card = ASPIRHOSTInfoContainer("Support Ticket Statistics", "Historical metrics for support tickets in this server.")
             card.add_section("Open Tickets", f"`{open_count}`")
             card.add_section("Closed Tickets", f"`{closed}`")
             card.add_section("Claimed Tickets", f"`{claimed}`")

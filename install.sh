@@ -1,14 +1,14 @@
 #!/bin/bash
 set -e
 
-# KineticHost 1-Click Installer
+# Aspir.Host 1-Click Installer
 # Installs python, git, sets up a virtual environment, configures systemd, and starts the bot.
 
 INSTALL_DIR="/opt/kinetichost"
 REPO_URL="https://github.com/xAyan55/cynexbot.git"
 
 echo "=========================================="
-echo "          KineticHost Installer              "
+echo "          Aspir.Host Installer              "
 echo "=========================================="
 
 # Check if running as root
@@ -69,12 +69,12 @@ if [ -f "kinetichost.service" ]; then
   
   # Start or restart bot if token is present
   if [ -f "token.txt" ] && [ -s "token.txt" ]; then
-    echo "Starting KineticHost service..."
+    echo "Starting Aspir.Host service..."
     systemctl restart kinetichost.service
     echo "Checking status..."
     systemctl status kinetichost.service --no-pager -n 5
     echo "=========================================="
-    echo " KineticHost installed and started successfully!"
+    echo " Aspir.Host installed and started successfully!"
     echo "=========================================="
   else
     echo "=========================================="
