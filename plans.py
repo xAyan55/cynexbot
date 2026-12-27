@@ -28,6 +28,13 @@ def plan_key(value: str) -> str:
     return value.strip().casefold()
 
 
+async def send_error(interaction: discord.Interaction, title: str, description: str):
+    await interaction.response.send_message(
+        view=ASPIRHOSTErrorContainer(title, description).build(),
+        ephemeral=True
+    )
+
+
 class PlansPaginationView(LayoutView):
     def __init__(self, rows, owner_id: int):
         super().__init__(timeout=180)
@@ -194,7 +201,7 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
     @app_commands.describe(name="Leave blank to display all configured plans")
     async def show(self, interaction: discord.Interaction, name: Optional[str] = None):
         if interaction.guild_id is None:
-            await interaction.response.send_message("This command can only be used in a server.", ephemeral=True)
+            await send_error(interaction, "Server Only", "This command can only be used in a server.")
             return
 
         async with aiosqlite.connect(DB_PATH) as db:
@@ -258,7 +265,7 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
         button_url: Optional[str] = None
     ):
         if interaction.guild_id is None:
-            await interaction.response.send_message("This command can only be used in a server.", ephemeral=True)
+            await send_error(interaction, "Server Only", "This command can only be used in a server.")
             return
         name = name.strip()
         description = description.strip()
@@ -287,10 +294,7 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
             )
             return
         if button_label is not None and button_url is None:
-            await interaction.response.send_message(
-                "A button label requires a button URL.",
-                ephemeral=True
-            )
+            await send_error(interaction, "Button URL Required", "A button label requires a button URL.")
             return
 
         try:
@@ -338,13 +342,13 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
         clear_button: bool = False
     ):
         if interaction.guild_id is None:
-            await interaction.response.send_message("This command can only be used in a server.", ephemeral=True)
+            await send_error(interaction, "Server Only", "This command can only be used in a server.")
             return
         if clear_image and image_url is not None:
-            await interaction.response.send_message("Choose either a replacement image or clear_image, not both.", ephemeral=True)
+            await send_error(interaction, "Conflicting Image Options", "Choose either a replacement image or clear_image, not both.")
             return
         if clear_button and (button_label is not None or button_url is not None):
-            await interaction.response.send_message("Choose either replacement button fields or clear_button, not both.", ephemeral=True)
+            await send_error(interaction, "Conflicting Button Options", "Choose either replacement button fields or clear_button, not both.")
             return
         if image_url is not None and not valid_url(image_url, image=True):
             await interaction.response.send_message(
@@ -359,13 +363,13 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
             )
             return
         if new_name is not None and (not new_name.strip() or len(new_name.strip()) > 80):
-            await interaction.response.send_message("New plan names must be 1–80 characters.", ephemeral=True)
+            await send_error(interaction, "Invalid Plan Name", "New plan names must be 1–80 characters.")
             return
         if description is not None and (not description.strip() or len(description.strip()) > 4000):
-            await interaction.response.send_message("Descriptions must be 1–4000 characters.", ephemeral=True)
+            await send_error(interaction, "Invalid Description", "Descriptions must be 1–4000 characters.")
             return
         if button_label is not None and (not button_label.strip() or len(button_label) > 80):
-            await interaction.response.send_message("Button labels must be 1–80 characters.", ephemeral=True)
+            await send_error(interaction, "Invalid Button Label", "Button labels must be 1–80 characters.")
             return
 
         updates = []
@@ -390,10 +394,7 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
         elif clear_button:
             updates.extend(["button_label = NULL", "button_url = NULL"])
         if not updates:
-            await interaction.response.send_message(
-                "Provide at least one field to change, or use clear_image / clear_button.",
-                ephemeral=True
-            )
+            await send_error(interaction, "No Changes Provided", "Provide at least one field to change, or use clear_image / clear_button.")
             return
         updates.append("updated_at = CURRENT_TIMESTAMP")
 
@@ -417,7 +418,7 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
                 ) as cursor:
                     collision = await cursor.fetchone()
                 if collision:
-                    await interaction.response.send_message("Another plan already uses that name.", ephemeral=True)
+                    await send_error(interaction, "Duplicate Plan Name", "Another plan already uses that name.")
                     return
                 updates.append("plan_key = ?")
                 values.append(new_key)
@@ -438,10 +439,10 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
     @app_commands.describe(name="Plan name", confirm="Set this to true to confirm permanent deletion")
     async def delete(self, interaction: discord.Interaction, name: str, confirm: bool = False):
         if interaction.guild_id is None:
-            await interaction.response.send_message("This command can only be used in a server.", ephemeral=True)
+            await send_error(interaction, "Server Only", "This command can only be used in a server.")
             return
         if not confirm:
-            await interaction.response.send_message("Set confirm to true to permanently delete this plan.", ephemeral=True)
+            await send_error(interaction, "Confirmation Required", "Set confirm to true to permanently delete this plan.")
             return
         async with aiosqlite.connect(DB_PATH) as db:
             cursor = await db.execute(
