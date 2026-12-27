@@ -169,16 +169,19 @@ class CommandAliases(commands.GroupCog, group_name="allias", group_description="
             return
         alias = name.strip().lower()
         guild = discord.Object(id=interaction.guild_id)
-        existing = self.bot.tree.get_command(alias, guild=guild)
-        if existing is None:
-            await interaction.response.send_message(
-                view=ASPIRHOSTErrorContainer("Alias Not Found", "No server alias named /" + alias + " exists.").build(),
-                ephemeral=True
-            )
-            return
-
-        self.bot.tree.remove_command(alias, guild=guild)
         async with aiosqlite.connect(DB_PATH) as db:
+            async with db.execute(
+                "SELECT 1 FROM command_aliases WHERE guild_id = ? AND alias = ?",
+                (str(interaction.guild_id), alias)
+            ) as cursor:
+                saved_alias = await cursor.fetchone()
+            if not saved_alias:
+                await interaction.response.send_message(
+                    view=ASPIRHOSTErrorContainer("Alias Not Found", "No server alias named /" + alias + " exists.").build(),
+                    ephemeral=True
+                )
+                return
+            self.bot.tree.remove_command(alias, guild=guild)
             await db.execute(
                 "DELETE FROM command_aliases WHERE guild_id = ? AND alias = ?",
                 (str(interaction.guild_id), alias)
