@@ -63,7 +63,7 @@ class KineticBot(commands.Bot):
         intents = discord.Intents.default()
         intents.message_content = True  # Required to capture message transcripts
         intents.members = True          # Required for welcome system events
-        super().__init__(command_prefix="kinetic!", intents=intents)
+        super().__init__(command_prefix="-", intents=intents, case_insensitive=True)
         self.start_time = datetime.now()
 
     async def setup_hook(self):
@@ -92,6 +92,8 @@ class KineticBot(commands.Bot):
         await self.load_extension("activity")
         await self.load_extension("reactionroles")
         await self.load_extension("leveling")
+        await self.load_extension("plans")
+        await self.load_extension("aliases")
         
         await self.tree.sync()
         logger.info("Command tree synced globally.")
