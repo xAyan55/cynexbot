@@ -41,7 +41,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 )
-logger = logging.getLogger("KineticHost")
+logger = logging.getLogger("Aspir.Host")
 
 DB_PATH = "kinetichost.db"
 
@@ -1076,7 +1076,7 @@ class BuilderView(discord.ui.View):
         if self.message:
             try:
                 embed = discord.Embed(
-                    title="⌛ KINETICHOST Builder (Timed Out) ⌛",
+                    title="⌛ ASPIRHOST Builder (Timed Out) ⌛",
                     description="This building session timed out due to inactivity. Progress saved as draft. Run `/container builder` to recover.",
                     color=discord.Color.red()
                 )
@@ -1526,7 +1526,7 @@ def make_builder_embed(user_id: str, components: List[dict], container_props: di
     remaining = 40 - count
     
     embed = discord.Embed(
-        title="⚡ KINETICHOST Container Builder ⚡",
+        title="⚡ ASPIRHOST Container Builder ⚡",
         description="Build professional Discord Components V2 layouts interactively.",
         color=discord.Color.blurple()
     )
@@ -1558,7 +1558,7 @@ def make_builder_embed(user_id: str, components: List[dict], container_props: di
         inline=False
     )
     
-    embed.set_footer(text="KINETICHOST V2 Builder • Multi-user • Autosaved")
+    embed.set_footer(text="ASPIRHOST V2 Builder • Multi-user • Autosaved")
     return embed
 
 # ══════════════════════════════════════════════════════════════════════
@@ -1567,7 +1567,7 @@ def make_builder_embed(user_id: str, components: List[dict], container_props: di
 
 class ContainerGroup(app_commands.Group, name="container"):
     def __init__(self, bot):
-        super().__init__(description="KINETICHOST Container commands")
+        super().__init__(description="ASPIRHOST Container commands")
         self.bot = bot
         
     @app_commands.command(name="builder", description="Open the visual Components V2 Container Builder")
@@ -1578,7 +1578,7 @@ class ContainerGroup(app_commands.Group, name="container"):
         if db_session:
             view = DraftPromptView(user_id, db_session)
             embed = discord.Embed(
-                title="📦 KINETICHOST Unsaved Draft Found",
+                title="📦 ASPIRHOST Unsaved Draft Found",
                 description="You have an unsaved container draft. Would you like to restore it or start fresh?",
                 color=discord.Color.orange()
             )
