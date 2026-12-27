@@ -21,14 +21,14 @@ from discord.ui import (
 
 import ui
 from ui import (
-    KINETICHOSTContainerBuilder,
-    KINETICHOSTSuccessContainer,
-    KINETICHOSTErrorContainer,
-    KINETICHOSTWarningContainer,
-    KINETICHOSTInfoContainer
+    ASPIRHOSTContainerBuilder,
+    ASPIRHOSTSuccessContainer,
+    ASPIRHOSTErrorContainer,
+    ASPIRHOSTWarningContainer,
+    ASPIRHOSTInfoContainer
 )
 
-logger = logging.getLogger("KINETICHOST.Welcome")
+logger = logging.getLogger("ASPIRHOST.Welcome")
 DB_PATH = "kinetichost.db"
 
 # ══════════════════════════════════════════════════════════════════════
@@ -144,7 +144,7 @@ async def translate_welcome_variables(text: str, member: discord.Member) -> str:
 
 async def on_interaction(interaction: discord.Interaction):
     custom_id = interaction.data.get("custom_id") if interaction.data else None
-    if not custom_id or not custom_id.startswith("KINETICHOST:welcome:"):
+    if not custom_id or not custom_id.startswith("ASPIRHOST:welcome:"):
         return
 
     action = custom_id.split(":")[2]
@@ -164,12 +164,12 @@ async def on_interaction(interaction: discord.Interaction):
 
     if action == "rules":
         msg = rules_txt or "📜 Please check the server rules channels for details."
-        info = KINETICHOSTInfoContainer("Server Rules", msg)
+        info = ASPIRHOSTInfoContainer("Server Rules", msg)
         await interaction.followup.send(view=info.build(), ephemeral=True)
 
     elif action == "support":
         msg = support_txt or "🎫 Need assistance? Run the `/ticket panel` or `/ticket setup` command to contact staff."
-        info = KINETICHOSTInfoContainer("Help Desk & Support", msg)
+        info = ASPIRHOSTInfoContainer("Help Desk & Support", msg)
         await interaction.followup.send(view=info.build(), ephemeral=True)
 
     elif action == "website":
@@ -178,12 +178,12 @@ async def on_interaction(interaction: discord.Interaction):
             msg = f"🌐 Website: {msg}"
         else:
             msg = f"🌐 Visit our website at: **{msg}**"
-        info = KINETICHOSTInfoContainer("Web Portal", msg)
+        info = ASPIRHOSTInfoContainer("Web Portal", msg)
         await interaction.followup.send(view=info.build(), ephemeral=True)
 
     elif action == "announce":
         msg = announce_txt or "📢 To stay updated, check our server announcement channels and enable notifications!"
-        info = KINETICHOSTInfoContainer("Server Announcements", msg)
+        info = ASPIRHOSTInfoContainer("Server Announcements", msg)
         await interaction.followup.send(view=info.build(), ephemeral=True)
 
 # ══════════════════════════════════════════════════════════════════════
@@ -333,7 +333,7 @@ class Welcome(commands.Cog):
                 pass
             if log_ch:
                 try:
-                    log_layout = KINETICHOSTInfoContainer(
+                    log_layout = ASPIRHOSTInfoContainer(
                         "Member Joined",
                         f"👤 {member.mention} (`{member.name}` / `{member.id}`)\n"
                         f"• Account: <t:{int(member.created_at.timestamp())}:F>\n"
@@ -350,7 +350,7 @@ class Welcome(commands.Cog):
                 role = member.guild.get_role(int(role_id))
                 if role:
                     try:
-                        await member.add_roles(role, reason="KINETICHOST Welcome Auto-Role Assignment")
+                        await member.add_roles(role, reason="ASPIRHOST Welcome Auto-Role Assignment")
                     except Exception as role_err:
                         logger.warning(f"Failed to assign auto-role {role_id} to {member}: {role_err}")
 
@@ -448,7 +448,7 @@ class Welcome(commands.Cog):
                 pass
             if log_ch:
                 try:
-                    log_layout = KINETICHOSTWarningContainer(
+                    log_layout = ASPIRHOSTWarningContainer(
                         "Member Left",
                         f"👤 {member.mention} (`{member.name}` / `{member.id}`)\n"
                         f"We now have **{member.guild.member_count}** members."
@@ -461,7 +461,7 @@ class Welcome(commands.Cog):
     # WELCOME SLASH COMMANDS TREE (/welcome)
     # ══════════════════════════════════════════════════════════════════════
 
-    welcome_group = app_commands.Group(name="welcome", description="KINETICHOST greeting and auto-roles setup panel")
+    welcome_group = app_commands.Group(name="welcome", description="ASPIRHOST greeting and auto-roles setup panel")
 
     @welcome_group.command(name="setup", description="Configure the welcome system")
     @app_commands.describe(
@@ -507,7 +507,7 @@ class Welcome(commands.Cog):
             )
             await db.commit()
 
-        success = KINETICHOSTSuccessContainer(
+        success = ASPIRHOSTSuccessContainer(
             "Welcome System Configured",
             f"• Welcome channel: {channel.mention}\n"
             f"• DM system: `{'Enabled' if dm_enabled else 'Disabled'}`\n"
@@ -523,7 +523,7 @@ class Welcome(commands.Cog):
         
         settings = await self.get_settings(guild_id)
         if not settings:
-            err = KINETICHOSTErrorContainer("Not Configured", "Welcome system is not set up on this server.")
+            err = ASPIRHOSTErrorContainer("Not Configured", "Welcome system is not set up on this server.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
@@ -563,14 +563,14 @@ class Welcome(commands.Cog):
         
         settings = await self.get_settings(guild_id)
         if not settings:
-            err = KINETICHOSTErrorContainer("Not Configured", "Welcome system is not set up on this server.")
+            err = ASPIRHOSTErrorContainer("Not Configured", "Welcome system is not set up on this server.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
         # Fire member join listener logic on the caller
         await self.on_member_join(interaction.user)
         
-        success = KINETICHOSTSuccessContainer("Test Executed", "A test welcome banner has been generated. Please check DMs and the welcome channels.")
+        success = ASPIRHOSTSuccessContainer("Test Executed", "A test welcome banner has been generated. Please check DMs and the welcome channels.")
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
     @welcome_group.command(name="disable", description="Disable welcome system greetings")
@@ -583,7 +583,7 @@ class Welcome(commands.Cog):
             await db.execute("DELETE FROM welcome_settings WHERE guild_id = ?", (guild_id,))
             await db.commit()
 
-        success = KINETICHOSTSuccessContainer("Welcome System Disabled", "The welcome system has been disabled and cleared.")
+        success = ASPIRHOSTSuccessContainer("Welcome System Disabled", "The welcome system has been disabled and cleared.")
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
     @welcome_group.command(name="edit", description="Edit welcome message text, rules, support, website, or announcements")
@@ -605,7 +605,7 @@ class Welcome(commands.Cog):
         
         settings = await self.get_settings(guild_id)
         if not settings:
-            err = KINETICHOSTErrorContainer("Not Configured", "Welcome system is not set up. Run `/welcome setup` first.")
+            err = ASPIRHOSTErrorContainer("Not Configured", "Welcome system is not set up. Run `/welcome setup` first.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
@@ -622,7 +622,7 @@ class Welcome(commands.Cog):
                 await db.execute(f"UPDATE welcome_settings SET {col_name} = ? WHERE guild_id = ?", (value, guild_id))
                 await db.commit()
 
-        success = KINETICHOSTSuccessContainer("Welcome Property Updated", f"Property `{message_type}` set to:\n**{value}**")
+        success = ASPIRHOSTSuccessContainer("Welcome Property Updated", f"Property `{message_type}` set to:\n**{value}**")
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
     @welcome_group.command(name="buttons", description="Customize Support, Website, and Announcement buttons")
@@ -644,7 +644,7 @@ class Welcome(commands.Cog):
 
         settings = await self.get_settings(guild_id)
         if not settings:
-            err = KINETICHOSTErrorContainer("Not Configured", "Welcome system is not set up. Run `/welcome setup` first.")
+            err = ASPIRHOSTErrorContainer("Not Configured", "Welcome system is not set up. Run `/welcome setup` first.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
@@ -662,11 +662,11 @@ class Welcome(commands.Cog):
             await db.commit()
 
         if not updates:
-            info = KINETICHOSTInfoContainer("No Changes", "No button options were specified to update.")
+            info = ASPIRHOSTInfoContainer("No Changes", "No button options were specified to update.")
             await interaction.followup.send(view=info.build(), ephemeral=True)
             return
 
-        success = KINETICHOSTSuccessContainer("Welcome Buttons Configured", "\n".join(updates))
+        success = ASPIRHOSTSuccessContainer("Welcome Buttons Configured", "\n".join(updates))
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
     @welcome_group.command(name="premade", description="Apply a premade welcome message template")
@@ -686,7 +686,7 @@ class Welcome(commands.Cog):
         
         settings = await self.get_settings(guild_id)
         if not settings:
-            err = KINETICHOSTErrorContainer("Not Configured", "Welcome system is not set up. Run `/welcome setup` first.")
+            err = ASPIRHOSTErrorContainer("Not Configured", "Welcome system is not set up. Run `/welcome setup` first.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
@@ -727,7 +727,7 @@ class Welcome(commands.Cog):
 
         selected_message = templates.get(template)
         if not selected_message:
-            err = KINETICHOSTErrorContainer("Invalid Template", "The requested template could not be found.")
+            err = ASPIRHOSTErrorContainer("Invalid Template", "The requested template could not be found.")
             await interaction.followup.send(view=err.build(), ephemeral=True)
             return
 
@@ -736,7 +736,7 @@ class Welcome(commands.Cog):
             await db.commit()
 
         preview_msg = await translate_welcome_variables(selected_message, interaction.user)
-        success = KINETICHOSTSuccessContainer("Premade Welcome Message Applied", f"Theme `{template}` applied. Preview:")
+        success = ASPIRHOSTSuccessContainer("Premade Welcome Message Applied", f"Theme `{template}` applied. Preview:")
         success.add_section("Greetings Preview", preview_msg)
         await interaction.followup.send(view=success.build(), ephemeral=True)
 
@@ -746,7 +746,7 @@ class Welcome(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         
         # Build the visual container organizing variables into categories
-        builder = KINETICHOSTContainerBuilder("Welcome Variables", "List of all supported placeholders you can use in your welcome messages.")
+        builder = ASPIRHOSTContainerBuilder("Welcome Variables", "List of all supported placeholders you can use in your welcome messages.")
         
         builder.add_section("👤 Member Variables", 
             "`{user}` — Full username (e.g. Username#0000)\n"
