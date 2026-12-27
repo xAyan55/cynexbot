@@ -200,7 +200,7 @@ class Leveling(commands.Cog):
             return
             
         # Ignore System Messages
-        if message.system or message.type != discord.MessageType.default:
+        if message.is_system() or message.type != discord.MessageType.default:
             return
 
         guild_id = str(message.guild.id)
