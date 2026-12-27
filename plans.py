@@ -54,7 +54,58 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
                 "CREATE INDEX IF NOT EXISTS idx_hosting_plans_guild_position "
                 "ON hosting_plans (guild_id, position, name)"
             )
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS hosting_plans_seeded (
+                    guild_id TEXT PRIMARY KEY,
+                    seeded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
             await db.commit()
+
+        for guild in self.bot.guilds:
+            await self._seed_defaults(guild.id)
+
+    async def _seed_defaults(self, guild_id: int):
+        defaults = [
+            (
+                str(guild_id), "minecraft", "Minecraft",
+                "Starting from only **₹80/m**\\nHigh performance, uptime etc.\\n\\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
+                "https://i.imgur.com/8N48x3W.png", "MC-Plans", "https://ASPIRHOST.dev/minecraft"
+            ),
+            (
+                str(guild_id), "vps", "VPS",
+                "Starting from only **₹120/m**\\nHigh performance, uptime etc.\\n\\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
+                "https://i.imgur.com/kP859e8.png", "VPS Plans", "https://ASPIRHOST.dev/vps"
+            ),
+            (
+                str(guild_id), "bot", "Bot",
+                "Starting from only **₹20/m**\\nHigh performance, uptime etc.\\n\\n**Visit The Plans:** [Click Here](https://ASPIRHOST.dev)",
+                "https://i.imgur.com/7b58w3H.png", "Bot Plans", "https://ASPIRHOST.dev/bot"
+            )
+        ]
+        async with aiosqlite.connect(DB_PATH) as db:
+            async with db.execute(
+                "SELECT 1 FROM hosting_plans_seeded WHERE guild_id = ?",
+                (str(guild_id),)
+            ) as cursor:
+                seeded = await cursor.fetchone()
+            if seeded:
+                return
+            await db.executemany(
+                "INSERT OR IGNORE INTO hosting_plans "
+                "(guild_id, plan_key, name, description, image_url, button_label, button_url) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                defaults
+            )
+            await db.execute(
+                "INSERT OR IGNORE INTO hosting_plans_seeded (guild_id) VALUES (?)",
+                (str(guild_id),)
+            )
+            await db.commit()
+
+    @commands.Cog.listener()
+    async def on_guild_join(self, guild: discord.Guild):
+        await self._seed_defaults(guild.id)
 
     @app_commands.command(name="show", description="Display one plan or every plan configured for this server")
     @app_commands.describe(name="Leave blank to display all configured plans")
