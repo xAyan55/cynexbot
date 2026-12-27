@@ -635,7 +635,7 @@ class OpenTicketModal(discord.ui.Modal):
             overwrites = {
                 guild.default_role: discord.PermissionOverwrite(read_messages=False),
                 user: discord.PermissionOverwrite(read_messages=True, send_messages=True, embed_links=True, attach_files=True, read_message_history=True),
-                guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True, embed_links=True, attach_files=True, read_message_history=True, manage_channels=True, manage_permissions=True)
+                guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True, embed_links=True, attach_files=True, read_message_history=True, manage_channels=True, manage_roles=True)
             }
             
             for r_id in config.get('support_roles', []):
