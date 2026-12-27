@@ -104,6 +104,11 @@ class Plans(commands.GroupCog, group_name="plans", group_description="View and m
             await db.commit()
 
     @commands.Cog.listener()
+    async def on_ready(self):
+        for guild in self.bot.guilds:
+            await self._seed_defaults(guild.id)
+
+    @commands.Cog.listener()
     async def on_guild_join(self, guild: discord.Guild):
         await self._seed_defaults(guild.id)
 
